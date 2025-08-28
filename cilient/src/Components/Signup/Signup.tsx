@@ -7,6 +7,7 @@ import { emailRegex, passwordRegex } from '../../Utils/Validation'
 import toast from 'react-hot-toast'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faEye, faEyeSlash } from '@fortawesome/free-solid-svg-icons'
+import axios from 'axios'
 
 
 function Signup() {
@@ -35,7 +36,7 @@ function Signup() {
         setShowPassword(!showPassword);      // đổi liên tục giữa true và false state của toggle
     };
 
-    const handleSignup = () => {
+    const handleSignup = async () => {
 
         if (!userDetails.username) {
             toast.error("Please enter username");
@@ -51,6 +52,14 @@ function Signup() {
             return;
         };
 
+
+        try {
+            const response = await axios.post("http://localhost:3000/user/register", userDetails);
+            console.log(response);
+
+        } catch (error) {
+            console.log(error);
+        }
         toast.success("FORM SUBMITTED");
     }
 
