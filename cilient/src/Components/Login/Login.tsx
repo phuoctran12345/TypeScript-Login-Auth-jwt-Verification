@@ -8,6 +8,7 @@ import toast from 'react-hot-toast'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faEye, faEyeSlash } from '@fortawesome/free-solid-svg-icons'
 import styles from './Login.module.css'
+import axios from 'axios'
 
 function Login() {
     const [userDetails, setUserDetails] = useState({
@@ -18,14 +19,34 @@ function Login() {
 
     const [showPassword, setShowPassword] = useState(false);
 
-    function handleLogin(event: ChangeEvent<HTMLInputElement>): void {
-        const { name, value } = event.target;
-        // console.log(name, value);
+    const handleLogin = async () => {
 
-        setUserDetails((prev) => ({
-            ...prev,
-            [name]: value,
-        }));
+        if (!emailRegex.test(userDetails.email)) {
+            toast.error("Please enter a valid email address");
+            return;
+        }
+        if (!passwordRegex.test(userDetails.password)) {
+            toast.error("Password must be at least 8 characters with number and special character");
+            return;
+        };
+
+
+        try {
+            const response = await axios.post(
+                `${import.meta.env.ITE_BASE_SERVER_URL}/user/login`,
+                userDetails
+            );
+            console.log(response);
+
+            toast.success(response.data.message);                                           // dùng npm toast để render lên ui thay vì console.log
+            
+
+
+
+        } catch (error: any) {                                                              // dùng any để chấp luôn mọi kiểu dữ liệu 
+            toast.error(error.register)
+            console.log(error);
+        }
 
         console.log(`Username: ${userDetails.username}  + Email: ${userDetails.email}  `);
     }

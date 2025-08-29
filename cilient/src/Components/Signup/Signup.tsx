@@ -57,7 +57,11 @@ function Signup() {
             const response = await axios.post("http://localhost:3000/user/register", userDetails);
             console.log(response);
 
-        } catch (error) {
+
+            toast.success(response.data.message);
+        } catch (error: any) {
+
+            toast.error(error.response.data.message);
             console.log(error);
         }
         toast.success("FORM SUBMITTED");

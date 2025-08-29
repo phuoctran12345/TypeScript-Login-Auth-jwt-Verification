@@ -2,7 +2,7 @@ const UserModel= require('../Models/UserModel')
 const otp_generator = require('otp-generator')
 const bcrypt = require('bcrypt')   // lên gg cài ; cái ni support hash passoword
 const sendEmail = require('../EmailService/Email.js')
-
+const jwt = require('jsonwebtoken')                                     //npm i jsonwebtoken
 
 const register = async (req, res ) => {
 
@@ -55,6 +55,8 @@ const register = async (req, res ) => {
             });
         }
 
+
+
         // Trả về success response
         res.status(201).json({
             message: "User registered successfully! Please check your email for verification.",
@@ -65,9 +67,9 @@ const register = async (req, res ) => {
         })
 
     } catch (error) {
-        console.log('Error in register:', error);
+        console.log('Ề ê chỗ ni lỗi nè khi register nè:', error);
         res.status(500).json({
-            message: "Registration failed",
+            message: "Ề ê chỗ ni lỗi nè khi register nè",
             error: error.message
         });
     }
@@ -80,6 +82,34 @@ const login = async (req, res ) => {
 
     try {
         console.log(req.body);
+
+        const isUserExisting = await UserModel.findOne({ email: req.body.email})
+        
+        console.log(isUserExisting);
+
+        if (!isUserExisting) { 
+            return res.status(400).json({message: `User with ${req.body.email} don't exists`})    // check người dùng không đăng nhập
+        }
+
+        if(!isUserExisting.isVerified) {
+            return res.status(400).json({message: `User is not verified, Pleased clic the link in your email to verify`})
+        }
+
+        const isPasswordCorrect = await bcrypt.compare(req.body.password, isUserExisting.password)
+
+        if(!isPasswordCorrect) {
+            return res.status(400).json({message: `Invalid Credential || Lỗi ; login k hợp lệ`})
+        }
+
+        //==========================================================================================================
+        // TẠO JWT(Json Web Token || lên đây mà down  npm i jsonwebtoken
+
+        const jwtPayload = {
+            id: isUserExisting._id            //lấy ra cái _id lúc đầu mongoose nó cho ra mà dùng 
+        }
+
+        const token = jwt.sign(jwtPayload, process.env.SECRET , {expiresIn: '5m'})
+
         res.json("Working sucessfully ");
     }catch (error) {
         res.json(error);
@@ -174,7 +204,15 @@ const resendVerification = async (req, res) => {
 
 }
 
+const updateUser = async (req , res) => {
+    try {
+        console.log(req.user);
+        res.json({ message: req.decodedData})
+    } catch (error) {
+        res.json({ message: `Some thing went wrong`})
+    }
+}
 
 
 
-module.exports = {register , login , verifyUser , resendVerification};
+module.exports = {register , login , verifyUser , resendVerification , updateUser};
